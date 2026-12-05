@@ -23,6 +23,7 @@ func createSqlite(db *sql.DB) error {
 	CREATE TABLE IF NOT EXISTS expenses (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		amount INTEGER NOT NULL,
+		category TEXT NOT NULL,
 		date TEXT NOT NULL
 	)
 	`
