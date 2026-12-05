@@ -1,6 +1,9 @@
 package main
 
-import "database/sql"
+import (
+	"database/sql"
+	"fmt"
+)
 
 type Expense struct {
 	ID     int64  `json:"id"`
@@ -14,18 +17,6 @@ type Store struct {
 
 func NewStore(db *sql.DB) *Store {
 	return &Store{db: db}
-}
-
-func (s *Store) Init() error {
-	initSQL := `
-	CREATE TABLE IF NOT EXISTS expenses (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		amount INTEGER NOT NULL,
-		date TEXT NOT NULL
-	)
-	`
-	_, err := s.db.Exec(initSQL)
-	return err
 }
 
 func (s *Store) Add(e *Expense) error {
@@ -62,4 +53,22 @@ func (s *Store) List() ([]Expense, error) {
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+func (s *Store) Delete(id int64) error {
+	deleteSQL := "DELETE FROM expenses WHERE id = ?"
+	res, err := s.db.Exec(deleteSQL, id)
+	if err != nil {
+		return fmt.Errorf("failed to execute delete expense %d: %w", id, err)
+	}
+
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to check rows affected on delete expense %d: %w", id, err)
+	}
+	if rows == 0 {
+		return ErrExpenseNotFound
+	}
+
+	return nil
 }

@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -48,4 +50,26 @@ func (h *Handler) ListExpenses(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(list)
+}
+
+func (h *Handler) DeleteExpenses(w http.ResponseWriter, r *http.Request) {
+	idStr := r.PathValue("id")
+
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, "invalid expenses id", http.StatusBadRequest)
+		return
+	}
+
+	err = h.store.Delete(id)
+	if err != nil {
+		if errors.Is(err, ErrExpenseNotFound) {
+			http.Error(w, "expenses not found", http.StatusNotFound)
+			return
+		}
+		http.Error(w, "failed to delete expenses", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }

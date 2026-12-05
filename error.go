@@ -1,0 +1,7 @@
+package main
+
+import "errors"
+
+var (
+	ErrExpenseNotFound = errors.New("expense not found")
+)
