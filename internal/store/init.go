@@ -1,11 +1,11 @@
-package main
+package store
 
 import (
 	"database/sql"
 	"fmt"
 )
 
-func initSQL() (*sql.DB, error) {
+func InitSQL() (*sql.DB, error) {
 	db, err := sql.Open("sqlite", "kakeibo.db")
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)

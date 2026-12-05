@@ -1,4 +1,4 @@
-package main
+package handler
 
 import (
 	"encoding/json"
@@ -6,18 +6,21 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/return-err/kakeibo/internal/apperror"
+	"github.com/return-err/kakeibo/internal/store"
 )
 
 type Handler struct {
-	store *Store
+	store *store.Store
 }
 
-func NewHandler(s *Store) *Handler {
+func NewHandler(s *store.Store) *Handler {
 	return &Handler{store: s}
 }
 
 func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
-	var e Expense
+	var e store.Expense
 	if err := json.NewDecoder(r.Body).Decode(&e); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
@@ -52,7 +55,7 @@ func (h *Handler) ListExpenses(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(list)
 }
 
-func (h *Handler) DeleteExpenses(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) DeleteExpense(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
 
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -63,7 +66,7 @@ func (h *Handler) DeleteExpenses(w http.ResponseWriter, r *http.Request) {
 
 	err = h.store.Delete(id)
 	if err != nil {
-		if errors.Is(err, ErrExpenseNotFound) {
+		if errors.Is(err, apperror.ErrExpenseNotFound) {
 			http.Error(w, "expenses not found", http.StatusNotFound)
 			return
 		}

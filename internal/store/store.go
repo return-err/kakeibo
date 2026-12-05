@@ -1,8 +1,10 @@
-package main
+package store
 
 import (
 	"database/sql"
 	"fmt"
+
+	"github.com/return-err/kakeibo/internal/apperror"
 )
 
 type Expense struct {
@@ -67,7 +69,7 @@ func (s *Store) Delete(id int64) error {
 		return fmt.Errorf("failed to check rows affected on delete expense %d: %w", id, err)
 	}
 	if rows == 0 {
-		return ErrExpenseNotFound
+		return apperror.ErrExpenseNotFound
 	}
 
 	return nil
