@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -20,6 +21,8 @@ func NewHandler(s *store.Store) *Handler {
 }
 
 func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
 	var e store.Expense
 	if err := json.NewDecoder(r.Body).Decode(&e); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -27,12 +30,15 @@ func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if e.Amount <= 0 {
-		http.Error(w, "amount required", http.StatusBadRequest)
+		http.Error(w, "amount must be positive", http.StatusBadRequest)
 		return
 	}
 
 	if e.Date == "" {
 		e.Date = time.Now().Format("2006-01-02")
+	} else if _, err := time.Parse("2006-01-02", e.Date); err != nil {
+		http.Error(w, "date must be YYYY-MM-DD", http.StatusBadRequest)
+		return
 	}
 
 	if e.Category == "" {
@@ -93,10 +99,21 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.store.Summary(month)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		log.Printf("create expense: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]string{"error": msg})
 }
