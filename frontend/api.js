@@ -27,3 +27,7 @@ export function createExpense(expense) {
 export function deleteExpense(id) {
   return request(`/expenses/${id}`, { method: "DELETE" });
 }
+
+export function getSummary(month) {
+  return request(`/summary?month=${encodeURIComponent(month)}`)
+}
