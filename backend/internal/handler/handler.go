@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/return-err/kakeibo/internal/apperror"
+	"github.com/return-err/kakeibo/internal/model"
 	"github.com/return-err/kakeibo/internal/store"
 )
 
@@ -23,7 +24,7 @@ func NewHandler(s *store.Store) *Handler {
 func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
-	var e store.Expense
+	var e model.Expense
 	if err := json.NewDecoder(r.Body).Decode(&e); err != nil {
 		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			writeError(w, http.StatusRequestHeaderFieldsTooLarge, "request body too large")

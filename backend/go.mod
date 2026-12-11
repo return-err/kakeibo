@@ -1,6 +1,6 @@
 module github.com/return-err/kakeibo
 
-go 1.26.8
+go 1.27.5
 
 require (
 	github.com/go-playground/assert/v2 v2.2.0
