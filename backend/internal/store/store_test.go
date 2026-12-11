@@ -29,5 +29,5 @@ func TestSummary(t *testing.T) {
 	got, err := s.Summary("2026-12")
 	require.NoError(t, err)
 	assert.Equal(t, 1, len(got))
-	assert.Equal(t, int64(800), got[0].Amount)
+	assert.Equal(t, int64(800), got[0].Total)
 }

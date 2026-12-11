@@ -8,12 +8,12 @@ type Expense struct {
 }
 
 type Category struct {
-	Name   string
-	Amount int64
+	Category string `json:"category"`
+	Total    int64  `json:"total"`
 }
 
 type Summary struct {
 	Month      string     `json:"month"`
 	Total      int64      `json:"total"`
-	Categories []Category `json:"categories"`
+	ByCategory []Category `json:"by_category"`
 }

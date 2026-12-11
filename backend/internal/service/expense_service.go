@@ -23,12 +23,12 @@ func (s *ExpenseService) Summary(month string) (model.Summary, error) {
 
 	var total int64
 	for _, category := range categories {
-		total += category.Amount
+		total += category.Total
 	}
 	return model.Summary{
 		Month:      month,
 		Total:      total,
-		Categories: categories,
+		ByCategory: categories,
 	}, nil
 }
 

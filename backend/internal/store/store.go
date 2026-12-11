@@ -93,7 +93,7 @@ func (s *Store) Summary(month string) ([]model.Category, error) {
 	out := []model.Category{}
 	for rows.Next() {
 		var item model.Category
-		if err := rows.Scan(&item.Name, &item.Amount); err != nil {
+		if err := rows.Scan(&item.Category, &item.Total); err != nil {
 			return nil, fmt.Errorf("scan summary row: %w", err)
 		}
 		out = append(out, item)
