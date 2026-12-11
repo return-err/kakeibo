@@ -13,7 +13,7 @@ type Category struct {
 }
 
 type Summary struct {
-	Month      int64      `json:"month"`
+	Month      string     `json:"month"`
 	Total      int64      `json:"total"`
 	Categories []Category `json:"categories"`
 }

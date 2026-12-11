@@ -10,15 +10,15 @@ import (
 
 	"github.com/return-err/kakeibo/internal/apperror"
 	"github.com/return-err/kakeibo/internal/model"
-	"github.com/return-err/kakeibo/internal/store"
+	"github.com/return-err/kakeibo/internal/service"
 )
 
 type Handler struct {
-	store *store.Store
+	service *service.ExpenseService
 }
 
-func NewHandler(s *store.Store) *Handler {
-	return &Handler{store: s}
+func NewHandler(service *service.ExpenseService) *Handler {
+	return &Handler{service: service}
 }
 
 func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
@@ -50,7 +50,7 @@ func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
 		e.Category = "other"
 	}
 
-	err := h.store.Add(&e)
+	err := h.service.Add(&e)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
@@ -59,7 +59,7 @@ func (h *Handler) CreateExpense(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListExpenses(w http.ResponseWriter, r *http.Request) {
-	list, err := h.store.List()
+	list, err := h.service.List()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
@@ -76,7 +76,7 @@ func (h *Handler) DeleteExpense(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.store.Delete(id)
+	err = h.service.Delete(id)
 	if err != nil {
 		if errors.Is(err, apperror.ErrExpenseNotFound) {
 			writeError(w, http.StatusNotFound, "expenses not found")
@@ -99,7 +99,7 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.store.Summary(month)
+	result, err := h.service.Summary(month)
 	if err != nil {
 		log.Printf("create expense: %v", err)
 		writeError(w, http.StatusInternalServerError, "internal error")

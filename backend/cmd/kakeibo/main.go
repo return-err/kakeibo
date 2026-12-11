@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/return-err/kakeibo/internal/handler"
+	"github.com/return-err/kakeibo/internal/service"
 	"github.com/return-err/kakeibo/internal/store"
 	_ "modernc.org/sqlite"
 )
@@ -16,8 +17,9 @@ func main() {
 	}
 	defer db.Close()
 
-	s := store.NewStore(db)
-	h := handler.NewHandler(s)
+	store := store.NewStore(db)
+	expenseService := service.NewExpenseService(store)
+	h := handler.NewHandler(expenseService)
 
 	mux := handler.InitRouter(h)
 

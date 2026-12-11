@@ -74,7 +74,7 @@ func (s *Store) Delete(id int64) error {
 func (s *Store) Summary(month string) ([]model.Category, error) {
 	start, err := time.Parse("2006-01", month)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse mount: %w", err)
+		return nil, fmt.Errorf("parse month %q: %w", month, err)
 	}
 	end := start.AddDate(0, 1, 0)
 
@@ -86,7 +86,7 @@ func (s *Store) Summary(month string) ([]model.Category, error) {
 		ORDER BY SUM(amount) DESC
 	`, start.Format("2006-01-02"), end.Format("2006-01-02"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to query summary: %w", err)
+		return nil, fmt.Errorf("query summary: %w", err)
 	}
 	defer rows.Close()
 
@@ -94,12 +94,12 @@ func (s *Store) Summary(month string) ([]model.Category, error) {
 	for rows.Next() {
 		var item model.Category
 		if err := rows.Scan(&item.Name, &item.Amount); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan summary row: %w", err)
 		}
 		out = append(out, item)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("failed to query summary: %w", err)
+		return nil, fmt.Errorf("iterate summary rows: %w", err)
 	}
-	return out, rows.Err()
+	return out, nil
 }
