@@ -12,14 +12,29 @@
 
     <form id="form">
       <input id="amount" type="number" min="1" step="1" placeholder="金額（円）" required>
-      <input id="category" placeholder="カテゴリ">
+      <input id="category" placeholder="カテゴリ（空欄可）">
       <input id="date" type="date">
       <button type="submit">追加</button>
     </form>
 
     <p id="error" role="alert"></p>
-    <p id="total"></p>
-    <ul id="list"></ul>
+
+    <label class="month-picker">
+      表示する月：
+      <input id="month" type="month" required>
+    </label>
+
+    <section>
+      <h2>月別サマリー</h2>
+      <p id="summary-total"></p>
+      <ul id="summary-list"></ul>
+    </section>
+
+    <section>
+      <h2>支出一覧</h2>
+      <p id="total"></p>
+      <ul id="list"></ul>
+    </section>
   </main>
   <script type="module" src="app.js"></script>
 </body>

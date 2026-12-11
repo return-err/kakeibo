@@ -6,14 +6,8 @@ import (
 	"time"
 
 	"github.com/return-err/kakeibo/internal/apperror"
+	"github.com/return-err/kakeibo/internal/model"
 )
-
-type Expense struct {
-	ID       int64  `json:"id"`
-	Amount   int64  `json:"amount"`
-	Category string `json:"category"`
-	Date     string `json:"date"`
-}
 
 type Store struct {
 	db *sql.DB
@@ -23,7 +17,7 @@ func NewStore(db *sql.DB) *Store {
 	return &Store{db: db}
 }
 
-func (s *Store) Add(e *Expense) error {
+func (s *Store) Add(e *model.Expense) error {
 	addSQL := `
 	INSERT INTO expenses (amount, category, date)
 	VALUES (?, ?, ?)
@@ -36,7 +30,7 @@ func (s *Store) Add(e *Expense) error {
 	return err
 }
 
-func (s *Store) List() ([]Expense, error) {
+func (s *Store) List() ([]model.Expense, error) {
 	rows, err := s.db.Query(`
 		SELECT id, amount, category, date
 		FROM expenses
@@ -47,9 +41,9 @@ func (s *Store) List() ([]Expense, error) {
 	}
 	defer rows.Close()
 
-	out := []Expense{}
+	out := []model.Expense{}
 	for rows.Next() {
-		var e Expense
+		var e model.Expense
 		err := rows.Scan(&e.ID, &e.Amount, &e.Category, &e.Date)
 		if err != nil {
 			return nil, err
@@ -77,10 +71,10 @@ func (s *Store) Delete(id int64) error {
 	return nil
 }
 
-func (s *Store) Summary(month string) (map[string]int64, error) {
+func (s *Store) Summary(month string) ([]model.Category, error) {
 	start, err := time.Parse("2006-01", month)
 	if err != nil {
-		return nil, fmt.Errorf("faild to get mount: %w", err)
+		return nil, fmt.Errorf("parse month %q: %w", month, err)
 	}
 	end := start.AddDate(0, 1, 0)
 
@@ -89,20 +83,23 @@ func (s *Store) Summary(month string) (map[string]int64, error) {
 		FROM expenses
 		WHERE date >= ? AND date < ?
 		GROUP BY category
+		ORDER BY SUM(amount) DESC
 	`, start.Format("2006-01-02"), end.Format("2006-01-02"))
 	if err != nil {
-		return nil, fmt.Errorf("failed to search data: %w", err)
+		return nil, fmt.Errorf("query summary: %w", err)
 	}
 	defer rows.Close()
 
-	out := map[string]int64{}
+	out := []model.Category{}
 	for rows.Next() {
-		var cat string
-		var sum int64
-		if err := rows.Scan(&cat, &sum); err != nil {
-			return nil, err
+		var item model.Category
+		if err := rows.Scan(&item.Category, &item.Total); err != nil {
+			return nil, fmt.Errorf("scan summary row: %w", err)
 		}
-		out[cat] = sum
+		out = append(out, item)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate summary rows: %w", err)
+	}
+	return out, nil
 }
