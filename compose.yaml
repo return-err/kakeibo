@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      KAKEIBO_ADDR: ":8080"
+      KAKEIBO_DB: /data/kakeibo.db
+    volumes:
+      - kakeibo-data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "5173:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend:/srv:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  kakeibo-data:
