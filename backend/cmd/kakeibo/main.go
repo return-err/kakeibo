@@ -7,7 +7,6 @@ import (
 	"github.com/return-err/kakeibo/internal/handler"
 	"github.com/return-err/kakeibo/internal/service"
 	"github.com/return-err/kakeibo/internal/store"
-	_ "modernc.org/sqlite"
 )
 
 func main() {

@@ -1,0 +1,6 @@
+## 起動方法
+
+## TODO
+
+## 問題点
+`godotenv.Load()` 動作しない、可能性: Dockerfile と .env ファイルのパスが異なり、 `COPY . .` は .env をコンテナーに入れていないため、 compose で env_file を設定する
