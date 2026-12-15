@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/return-err/kakeibo/internal/handler"
+	"github.com/return-err/kakeibo/internal/router"
 	"github.com/return-err/kakeibo/internal/service"
 	"github.com/return-err/kakeibo/internal/store"
 )
@@ -20,7 +21,7 @@ func main() {
 	journalService := service.NewJournalService(store)
 	h := handler.NewHandler(journalService)
 
-	mux := handler.InitRouter(h)
+	mux := router.InitRouter(h)
 
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))

@@ -24,7 +24,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 
 	var req model.CreateEntryReq
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON 格式錯誤"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "required format"})
 		return
 	}
 
@@ -36,7 +36,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		fmt.Println("create journal entry:", err)
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "伺服器錯誤"})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "server error"})
 		return
 	}
 
