@@ -56,3 +56,7 @@ func (s *JournalService) Create(ctx context.Context, req *model.CreateEntryReq) 
 
 	return entryID, nil
 }
+
+func (s *JournalService) GetByID(ctx context.Context, id string) (*model.EntryResp, error) {
+	return s.store.GetByID(ctx, id)
+}
