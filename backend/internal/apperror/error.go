@@ -1,7 +1,15 @@
 package apperror
 
-import "errors"
+import "fmt"
 
-var (
-	ErrExpenseNotFound = errors.New("expense not found")
-)
+type ValidationError struct {
+	Msg string
+}
+
+func (e *ValidationError) Error() string {
+	return e.Msg
+}
+
+func Invalid(format string, a ...any) error {
+	return &ValidationError{Msg: fmt.Sprintf(format, a...)}
+}

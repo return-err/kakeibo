@@ -3,30 +3,34 @@ package store
 import (
 	"database/sql"
 	"fmt"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/return-err/kakeibo/internal/config"
 )
 
 func InitSQL() (*sql.DB, error) {
-	db, err := sql.Open("sqlite", "kakeibo.db")
+	cfg, err := config.LoadDBConfig()
+	if err != nil {
+		return nil, fmt.Errorf("failed to load db config: %w", err)
+	}
+	if cfg == nil {
+		return nil, fmt.Errorf("db config is nil")
+	}
+
+	connStr := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable", cfg.Host, cfg.Port, cfg.User, cfg.Password, cfg.Name)
+
+	db, err := sql.Open("pgx", connStr)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
-	err = createSqlite(db)
+	if err := db.Ping(); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
+
+	err = createTestTable(db)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database file: %w", err)
 	}
-
 	return db, nil
-}
-
-func createSqlite(db *sql.DB) error {
-	createSQL := `
-	CREATE TABLE IF NOT EXISTS expenses (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		amount INTEGER NOT NULL,
-		category TEXT NOT NULL,
-		date TEXT NOT NULL
-	)
-	`
-	_, err := db.Exec(createSQL)
-	return err
 }

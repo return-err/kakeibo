@@ -1,12 +1,32 @@
 services:
   backend:
     build: ./backend
+    env_file:
+      - .env
     environment:
       KAKEIBO_ADDR: ":8080"
-      KAKEIBO_DB: /data/kakeibo.db
-    volumes:
-      - kakeibo-data:/data
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
+
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: ${DB_NAME:?}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   caddy:
     image: caddy:2
@@ -20,4 +40,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  kakeibo-data:
+  pgdata:
