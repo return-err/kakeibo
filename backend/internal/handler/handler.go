@@ -9,6 +9,7 @@ import (
 	"github.com/return-err/kakeibo/internal/apperror"
 	"github.com/return-err/kakeibo/internal/model"
 	"github.com/return-err/kakeibo/internal/service"
+	"github.com/return-err/kakeibo/internal/store"
 )
 
 type Handler struct {
@@ -30,8 +31,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 
 	id, err := h.service.Create(r.Context(), &req)
 	if err != nil {
-		var ve *apperror.ValidationError
-		if errors.As(err, &ve) {
+		if ve, ok := errors.AsType[*apperror.ValidationError](err); ok {
 			writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": ve.Msg})
 			return
 		}
@@ -41,6 +41,23 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, map[string]string{"id": id})
+}
+
+func (h *Handler) HandleGet(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+
+	entry, err := h.service.GetByID(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not fount"})
+			return
+		}
+		fmt.Println("get journal entry:", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "server error"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, entry)
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

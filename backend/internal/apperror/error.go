@@ -1,6 +1,8 @@
 package apperror
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type ValidationError struct {
 	Msg string
