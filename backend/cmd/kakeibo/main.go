@@ -17,8 +17,8 @@ func main() {
 	defer db.Close()
 
 	store := store.NewStore(db)
-	expenseService := service.NewExpenseService(store)
-	h := handler.NewHandler(expenseService)
+	journalService := service.NewJournalService(store)
+	h := handler.NewHandler(journalService)
 
 	mux := handler.InitRouter(h)
 

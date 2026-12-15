@@ -1,6 +1,14 @@
 ## 起動方法
 
+
 ## TODO
 
-## 問題点
-`godotenv.Load()` 動作しない、可能性: Dockerfile と .env ファイルのパスが異なり、 `COPY . .` は .env をコンテナーに入れていないため、 compose で env_file を設定する
+
+## NOTE
+
+### `godotenv.Load()` が動作しない場合の原因と対処
+- **原因の可能性**: `Dockerfile` と `.env` ファイルの配置パスが異なる場合や、`.dockerignore` 等により `COPY . .` で `.env` がコンテナ内にコピーされていない場合、`godotenv.Load()` が失敗することがあります。
+- **対処法**: `docker compose`（`compose.yaml`）側で `env_file` を指定して環境変数を注入してください。
+
+### Go の `error` インターフェースについて
+- `Error() string` メソッドを実装していれば、その型は Go の `error` インターフェースを満たします。
