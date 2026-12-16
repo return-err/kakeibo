@@ -15,6 +15,10 @@ func createTestTable(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
+	err = seedAccounts(db)
+	if err != nil {
+		return err
+	}
 
 	return nil
 }
@@ -67,4 +71,34 @@ func createJournalLinesTable(db *sql.DB) error {
 	`
 	_, err := db.Exec(createSQL)
 	return err
+}
+
+func seedAccounts(db *sql.DB) error {
+	seeds := []struct {
+		name, accType, balance string
+	}{
+		{"現金", "ASSET", "DEBIT"},
+		{"普通預金", "ASSET", "DEBIT"},
+		{"クレジットカード未払", "LIABILITY", "CREDIT"},
+		{"元入金", "EQUITY", "CREDIT"},
+		{"給料", "REVENUE", "CREDIT"},
+		{"食費", "EXPENSE", "DEBIT"},
+		{"日用品費", "EXPENSE", "DEBIT"},
+		{"旅費交通費", "EXPENSE", "DEBIT"},
+		{"水道光熱費", "EXPENSE", "DEBIT"},
+		{"通信費", "EXPENSE", "DEBIT"},
+	}
+
+	for _, s := range seeds {
+		_, err := db.Exec(`
+			INSERT INTO accounts (name, account_type, normal_balance)	
+			VALUES ($1, $2, $3)
+			ON CONFLICT (name) DO NOTHING
+		`, s.name, s.accType, s.balance)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
