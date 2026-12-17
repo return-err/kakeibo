@@ -39,12 +39,6 @@ func NewLine(accountID string, side Side, amount decimal.Decimal) (Line, error) 
 	}, nil
 }
 
-func (l Line) AccountID() string {
-	return l.accountID
-}
-func (l Line) Side() Side {
-	return l.side
-}
-func (l Line) Amount() decimal.Decimal {
-	return l.amount
-}
+func (l Line) AccountID() string       { return l.accountID }
+func (l Line) Side() Side              { return l.side }
+func (l Line) Amount() decimal.Decimal { return l.amount }
