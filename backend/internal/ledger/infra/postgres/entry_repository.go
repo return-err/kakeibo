@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/return-err/kakeibo/internal/ledger/domain"
@@ -102,10 +103,19 @@ func (r *EntryRepository) Find(ctx context.Context, id string) (*domain.JournalE
 			return nil, err
 		}
 
-		side, amount := domain.Debit, debit
-		if !credit.IsPositive() {
+		var (
+			side   domain.Side
+			amount decimal.Decimal
+		)
+		switch {
+		case debit.IsPositive() && !credit.IsPositive():
+			side, amount = domain.Debit, debit
+		case credit.IsPositive() && !debit.IsPositive():
 			side, amount = domain.Credit, credit
+		default:
+			return nil, fmt.Errorf("invalid journal line amounts for entry %s: debit=%s credit=%s", id, debit, credit)
 		}
+
 		line, err := domain.NewLine(accountID, side, amount)
 		if err != nil {
 			return nil, err
