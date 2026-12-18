@@ -12,3 +12,6 @@
 
 ### Go の `error` インターフェースについて
 - `Error() string` メソッドを実装していれば、その型は Go の `error` インターフェースを満たします。
+
+### var _ domain.EntryRepository = (*EntryRepository)(nil)
+- domain.EntryRepository 型の変数を定義します，nilを*EntryRepository型に変化して与えます。

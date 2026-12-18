@@ -55,6 +55,15 @@ func NewJournalEntry(id string, date time.Time, description string, lines []Line
 	}, nil
 }
 
+func RestoreJournalEntry(id string, date time.Time, description string, status EntryStatus, lines []Line) (*JournalEntry, error) {
+	e, err := NewJournalEntry(id, date, description, lines)
+	if err != nil {
+		return nil, err
+	}
+	e.status = status
+	return e, nil
+}
+
 func (e *JournalEntry) Post() error {
 	if e.status != StatusDraft {
 		return fmt.Errorf("%w: only a draft entry can be posted (now %s)", ErrInvalid, e.status)
