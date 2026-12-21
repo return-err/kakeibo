@@ -7,24 +7,24 @@ import (
 	"github.com/return-err/kakeibo/internal/ledger/api"
 	"github.com/return-err/kakeibo/internal/ledger/app"
 	"github.com/return-err/kakeibo/internal/ledger/infra/postgres"
-	"github.com/return-err/kakeibo/internal/router"
-	"github.com/return-err/kakeibo/internal/store"
 )
 
 func main() {
-	db, err := store.InitSQL()
+	db, err := postgres.Open()
 	if err != nil {
 		log.Fatalln(err)
 	}
 	defer db.Close()
+
+	if err := postgres.EnsureSchema(db); err != nil {
+		log.Fatalln(err)
+	}
 
 	entryRepo := postgres.NewEntryRepository(db)
 	entryReader := postgres.NewEntryReader(db)
 	entryService := app.NewEntryService(entryRepo, entryReader)
 	entryAPI := api.NewHandler(entryService)
 
-	mux := router.InitRouter(entryAPI)
-
 	log.Println("listening on :8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Fatal(http.ListenAndServe(":8080", entryAPI.Routes()))
 }

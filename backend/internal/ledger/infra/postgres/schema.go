@@ -1,8 +1,8 @@
-package store
+package postgres
 
 import "database/sql"
 
-func createTestTable(db *sql.DB) error {
+func EnsureSchema(db *sql.DB) error {
 	err := createAccountsTable(db)
 	if err != nil {
 		return err
