@@ -12,16 +12,31 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+type createEntryRequest struct {
+	TransactionDate string              `json:"transaction_date"`
+	Description     string              `json:"description"`
+	Lines           []createLineRequest `json:"lines"`
+}
+
 type createLineRequest struct {
 	AccountID string          `json:"account_id"`
 	Debit     decimal.Decimal `json:"debit"`
 	Credit    decimal.Decimal `json:"credit"`
 }
 
-type createEntryRequest struct {
-	TransactionDate string              `json:"transaction_date"`
-	Description     string              `json:"description"`
-	Lines           []createLineRequest `json:"lines"`
+type entryResponse struct {
+	ID              string         `json:"id"`
+	TransactionDate string         `json:"transaction_date"`
+	Description     string         `json:"description"`
+	Status          string         `json:"status"`
+	Lines           []lineResponse `json:"lines"`
+}
+
+type lineResponse struct {
+	AccountID   string          `json:"account_id"`
+	AccountName string          `json:"account_name"`
+	Debit       decimal.Decimal `json:"debit"`
+	Credit      decimal.Decimal `json:"credit"`
 }
 
 type Handler struct {
@@ -70,6 +85,36 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]string{"id": id})
+}
+
+func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
+	view, err := h.entries.Get(r.Context(), r.PathValue("id"))
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+			return
+		}
+		log.Println("get journal entry:", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "server error"})
+		return
+	}
+
+	resp := entryResponse{
+		ID:              view.ID,
+		TransactionDate: view.Date.Format("2006-01-02"),
+		Description:     view.Description,
+		Status:          view.Status,
+		Lines:           make([]lineResponse, 0, len(view.Lines)),
+	}
+	for _, l := range view.Lines {
+		resp.Lines = append(resp.Lines, lineResponse{
+			AccountID:   l.AccountID,
+			AccountName: l.AccountName,
+			Debit:       l.Debit,
+			Credit:      l.Credit,
+		})
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

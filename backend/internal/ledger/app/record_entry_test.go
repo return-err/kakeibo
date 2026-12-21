@@ -73,7 +73,7 @@ func TestRecoed(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			repo := &fakeRepo{}
-			svc := NewEntryService(repo)
+			svc := NewEntryService(repo, nil)
 
 			id, err := svc.Record(context.Background(), RecordEntryCommand{Date: date, Description: "grocery store", Lines: tt.lines})
 			if (err != nil) != tt.wantErr {

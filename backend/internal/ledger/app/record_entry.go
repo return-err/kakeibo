@@ -10,16 +10,16 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-type LineInput struct {
-	AccountID string
-	Debit     decimal.Decimal
-	Credit    decimal.Decimal
-}
-
 type RecordEntryCommand struct {
 	Date        time.Time
 	Description string
 	Lines       []LineInput
+}
+
+type LineInput struct {
+	AccountID string
+	Debit     decimal.Decimal
+	Credit    decimal.Decimal
 }
 
 func (in LineInput) toLine() (domain.Line, error) {
@@ -35,11 +35,12 @@ func (in LineInput) toLine() (domain.Line, error) {
 }
 
 type EntryService struct {
-	repo domain.EntryRepository
+	repo   domain.EntryRepository
+	reader EntryReader
 }
 
-func NewEntryService(repo domain.EntryRepository) *EntryService {
-	return &EntryService{repo: repo}
+func NewEntryService(repo domain.EntryRepository, reader EntryReader) *EntryService {
+	return &EntryService{repo: repo, reader: reader}
 }
 
 func (s *EntryService) Record(ctx context.Context, cmd RecordEntryCommand) (string, error) {
