@@ -11,3 +11,7 @@ type EntryRepository interface {
 	Save(ctx context.Context, e *JournalEntry) error
 	Find(ctx context.Context, id string) (*JournalEntry, error)
 }
+
+type AccountRepository interface {
+	FindByIDs(ctx context.Context, ids []string) ([]*Account, error)
+}
