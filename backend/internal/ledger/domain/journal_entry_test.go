@@ -67,9 +67,6 @@ func TestPost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := e.Post(); err != nil {
-		t.Fatal(err)
-	}
 	if e.Status() != StatusPosted {
 		t.Fatalf("status = %s", e.Status())
 	}

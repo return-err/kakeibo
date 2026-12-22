@@ -50,7 +50,7 @@ func NewJournalEntry(id string, date time.Time, description string, lines []Line
 		id:          id,
 		date:        date,
 		description: description,
-		status:      StatusDraft,
+		status:      StatusPosted,
 		lines:       slices.Clone(lines),
 	}, nil
 }
@@ -69,6 +69,14 @@ func (e *JournalEntry) Post() error {
 		return fmt.Errorf("%w: only a draft entry can be posted (now %s)", ErrInvalid, e.status)
 	}
 	e.status = StatusPosted
+	return nil
+}
+
+func (e *JournalEntry) Void() error {
+	if e.status == StatusVoid {
+		return fmt.Errorf("%w: entry is already void", ErrInvalid)
+	}
+	e.status = StatusVoid
 	return nil
 }
 
