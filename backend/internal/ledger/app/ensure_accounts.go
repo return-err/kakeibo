@@ -8,13 +8,13 @@ import (
 	"github.com/return-err/kakeibo/internal/ledger/domain"
 )
 
-func (s *EntryService) ensureAccountsExitst(ctx context.Context, entry *domain.JournalEntry) error {
+func (s *EntryService) ensureAccountsExist(ctx context.Context, entry *domain.JournalEntry) error {
 	seen := make(map[string]bool)
 	var ids []string
 	for _, l := range entry.Lines() {
 		u, err := uuid.Parse(l.AccountID())
 		if err != nil {
-			return fmt.Errorf("%w: account_id %q is not a valid id", domain.ErrInvalid)
+			return fmt.Errorf("%w: account_id %q is not a valid id", domain.ErrInvalid, l.AccountID())
 		}
 		id := u.String()
 		if !seen[id] {

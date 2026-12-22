@@ -59,7 +59,7 @@ func (s *EntryService) Record(ctx context.Context, cmd RecordEntryCommand) (stri
 		return "", err
 	}
 
-	if err := s.ensureAccountsExitst(ctx, entry); err != nil {
+	if err := s.ensureAccountsExist(ctx, entry); err != nil {
 		return "", err
 	}
 
