@@ -35,12 +35,13 @@ func (in LineInput) toLine() (domain.Line, error) {
 }
 
 type EntryService struct {
-	repo   domain.EntryRepository
-	reader EntryReader
+	repo     domain.EntryRepository
+	accounts domain.AccountRepository
+	reader   EntryReader
 }
 
-func NewEntryService(repo domain.EntryRepository, reader EntryReader) *EntryService {
-	return &EntryService{repo: repo, reader: reader}
+func NewEntryService(repo domain.EntryRepository, accounts domain.AccountRepository, reader EntryReader) *EntryService {
+	return &EntryService{repo: repo, accounts: accounts, reader: reader}
 }
 
 func (s *EntryService) Record(ctx context.Context, cmd RecordEntryCommand) (string, error) {
@@ -57,6 +58,11 @@ func (s *EntryService) Record(ctx context.Context, cmd RecordEntryCommand) (stri
 	if err != nil {
 		return "", err
 	}
+
+	if err := s.ensureAccountsExist(ctx, entry); err != nil {
+		return "", err
+	}
+
 	if err := s.repo.Save(ctx, entry); err != nil {
 		return "", err
 	}

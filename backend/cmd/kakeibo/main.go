@@ -21,8 +21,9 @@ func main() {
 	}
 
 	entryRepo := postgres.NewEntryRepository(db)
+	accountRepo := postgres.NewAccountRepository(db)
 	entryReader := postgres.NewEntryReader(db)
-	entryService := app.NewEntryService(entryRepo, entryReader)
+	entryService := app.NewEntryService(entryRepo, accountRepo, entryReader)
 	entryAPI := api.NewHandler(entryService)
 
 	log.Println("listening on :8080")
