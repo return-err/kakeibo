@@ -72,6 +72,14 @@ func (e *JournalEntry) Post() error {
 	return nil
 }
 
+func (e *JournalEntry) Void() error {
+	if e.status == StatusVoid {
+		return fmt.Errorf("%w: entry is already void", ErrInvalid)
+	}
+	e.status = StatusVoid
+	return nil
+}
+
 func (e *JournalEntry) ID() string          { return e.id }
 func (e *JournalEntry) Date() time.Time     { return e.date }
 func (e *JournalEntry) Description() string { return e.description }

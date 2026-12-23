@@ -32,6 +32,9 @@ func NewLine(accountID string, side Side, amount decimal.Decimal) (Line, error) 
 	if !amount.IsPositive() {
 		return Line{}, fmt.Errorf("%w: amount must be positive", ErrInvalid)
 	}
+	if !amount.Equal(amount.Truncate(0)) {
+		return Line{}, fmt.Errorf("%w: amount must be an integer for JPY", ErrInvalid)
+	}
 	return Line{
 		accountID: accountID,
 		side:      side,

@@ -67,12 +67,18 @@ func TestPost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := e.Post(); err != nil {
-		t.Fatal(err)
-	}
-	if e.Status() != StatusPosted {
+	if e.Status() != StatusDraft {
 		t.Fatalf("status = %s", e.Status())
 	}
+
+	if err := e.Post(); err != nil {
+		t.Fatalf("first post should succeed, got %v", err)
+	}
+
+	if e.Status() != StatusPosted {
+		t.Fatalf("status = %s, want %s", e.Status(), StatusPosted)
+	}
+
 	if err := e.Post(); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("posting twice should fail with ErrInvalid, got %v", err)
 	}

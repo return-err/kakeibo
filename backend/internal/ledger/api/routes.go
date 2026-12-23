@@ -7,6 +7,8 @@ func (h *Handler) Routes() http.Handler {
 
 	mux.HandleFunc("POST /api/journal-entry", h.Create)
 	mux.HandleFunc("GET /api/journal-entry/{id}", h.Get)
+	mux.HandleFunc("POST /api/journal-entry/{id}/void", h.Void)
+	mux.HandleFunc("POST /api/transfer", h.Transfer)
 
 	return mux
 }
