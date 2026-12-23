@@ -59,10 +59,16 @@ func (s *EntryService) Record(ctx context.Context, cmd RecordEntryCommand) (stri
 		return "", err
 	}
 
+	return s.postAndSave(ctx, entry)
+}
+
+func (s *EntryService) postAndSave(ctx context.Context, entry *domain.JournalEntry) (string, error) {
 	if err := s.ensureAccountsExist(ctx, entry); err != nil {
 		return "", err
 	}
-
+	if err := entry.Post(); err != nil {
+		return "", err
+	}
 	if err := s.repo.Save(ctx, entry); err != nil {
 		return "", err
 	}

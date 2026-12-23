@@ -50,7 +50,7 @@ func NewJournalEntry(id string, date time.Time, description string, lines []Line
 		id:          id,
 		date:        date,
 		description: description,
-		status:      StatusPosted,
+		status:      StatusDraft,
 		lines:       slices.Clone(lines),
 	}, nil
 }

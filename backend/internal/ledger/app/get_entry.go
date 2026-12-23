@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/return-err/kakeibo/internal/ledger/domain"
 	"github.com/shopspring/decimal"
 )
 
@@ -27,5 +29,8 @@ type EntryReader interface {
 }
 
 func (s *EntryService) Get(ctx context.Context, id string) (*EntryView, error) {
+	if _, err := uuid.Parse(id); err != nil {
+		return nil, domain.ErrNotFound
+	}
 	return s.reader.GetByID(ctx, id)
 }
