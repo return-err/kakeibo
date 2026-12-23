@@ -26,6 +26,8 @@ type LineView struct {
 
 type EntryReader interface {
 	GetByID(ctx context.Context, id string) (*EntryView, error)
+	ListByDateRange(ctx context.Context, from, to time.Time) ([]EntryView, error)
+	ListAccounts(ctx context.Context) ([]AccountView, error)
 }
 
 func (s *EntryService) Get(ctx context.Context, id string) (*EntryView, error) {

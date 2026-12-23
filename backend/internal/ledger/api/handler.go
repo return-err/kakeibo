@@ -99,6 +99,11 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	resp := toEntryResponse(*view)
+	writeJSON(w, http.StatusOK, resp)
+}
+
+func toEntryResponse(view app.EntryView) entryResponse {
 	resp := entryResponse{
 		ID:              view.ID,
 		TransactionDate: view.Date.Format("2006-01-02"),
@@ -114,7 +119,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 			Credit:      l.Credit,
 		})
 	}
-	writeJSON(w, http.StatusOK, resp)
+	return resp
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
