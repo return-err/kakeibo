@@ -10,7 +10,7 @@ import (
 
 func (h *Handler) Void(w http.ResponseWriter, r *http.Request) {
 	if err := h.entries.Void(r.Context(), r.PathValue("id")); err != nil {
-
+		writeError(w, "void journal entry", err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
