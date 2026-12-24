@@ -15,3 +15,6 @@
 
 ### var _ domain.EntryRepository = (*EntryRepository)(nil)
 - domain.EntryRepository 型の変数を定義します，nilを*EntryRepository型に変化して与えます。
+
+### defer t.Cleanup実行順番
+- deferは関数終了後に実行されます、t.Cleanupはテスト完了後に実行されるため、deferで接続閉じるあとt.Cleanupで正常にSQL実行できません。そのため、t.Cleanupを利用して中で接続を切断すべきでございます。

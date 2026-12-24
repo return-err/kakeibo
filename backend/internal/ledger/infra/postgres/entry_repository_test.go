@@ -22,7 +22,7 @@ func TestEntryRepository_SaveAndFind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	t.Cleanup(func() { db.Close() })
 	ctx := context.Background()
 
 	var cashID, foodID, entryID string
