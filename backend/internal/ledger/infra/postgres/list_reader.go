@@ -40,9 +40,9 @@ func (r *EntryReader) ListByDateRange(ctx context.Context, from, to time.Time) (
 
 func (r *EntryReader) ListAccounts(ctx context.Context) ([]app.AccountView, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, code, name, account_type
-		FROM accounts	
-		ORDER BY code
+		SELECT a.id, a.code, a.name, a.account_type, COALESCE(a.parent_id::text, ''), NOT EXISTS (SELECT 1 FROM accounts c WHERE c.parent_id = a.id)
+		FROM accounts a
+		ORDER BY a.code
 	`)
 	if err != nil {
 		return nil, err
@@ -52,7 +52,7 @@ func (r *EntryReader) ListAccounts(ctx context.Context) ([]app.AccountView, erro
 	var accounts []app.AccountView
 	for rows.Next() {
 		var a app.AccountView
-		if err := rows.Scan(&a.ID, &a.Code, &a.Name, &a.Type); err != nil {
+		if err := rows.Scan(&a.ID, &a.Code, &a.Name, &a.Type, &a.ParentID, &a.Selectable); err != nil {
 			return nil, err
 		}
 		accounts = append(accounts, a)

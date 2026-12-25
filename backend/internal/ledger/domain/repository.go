@@ -14,4 +14,7 @@ type EntryRepository interface {
 
 type AccountRepository interface {
 	FindByIDs(ctx context.Context, ids []string) ([]*Account, error)
+	FindParentIDs(ctx context.Context, ids []string) ([]string, error)
+	CountChildren(ctx context.Context, parentID string) (int, error)
+	Add(ctx context.Context, a *Account) error
 }

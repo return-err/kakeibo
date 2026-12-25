@@ -32,7 +32,7 @@ func (r *AccountRepository) FindByIDs(ctx context.Context, ids []string) ([]*dom
 	}
 
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, code, name, account_type
+		SELECT id, code, name, account_type, COALESEC(parent_id::text, '')
 		FROM accounts
 		WHERE id IN (`+strings.Join(placeholders, ", ")+`)
 	`, args...)
@@ -43,11 +43,11 @@ func (r *AccountRepository) FindByIDs(ctx context.Context, ids []string) ([]*dom
 
 	var accounts []*domain.Account
 	for rows.Next() {
-		var id, code, name, accountType string
-		if err := rows.Scan(&id, &code, &name, &accountType); err != nil {
+		var id, code, name, accountType, parentID string
+		if err := rows.Scan(&id, &code, &name, &accountType, &parentID); err != nil {
 			return nil, err
 		}
-		a, err := domain.NewAccount(id, code, name, domain.AccountType(accountType))
+		a, err := domain.RestoreAccount(id, code, name, domain.AccountType(accountType), parentID)
 		if err != nil {
 			return nil, err
 		}

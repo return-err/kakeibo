@@ -6,15 +6,23 @@
 
 ## NOTE
 
-### `godotenv.Load()` が動作しない場合の原因と対処
-- **原因の可能性**: `Dockerfile` と `.env` ファイルの配置パスが異なる場合や、`.dockerignore` 等により `COPY . .` で `.env` がコンテナ内にコピーされていない場合、`godotenv.Load()` が失敗することがあります。
-- **対処法**: `docker compose`（`compose.yaml`）側で `env_file` を指定して環境変数を注入してください。
+### `godotenv.Load()` が動かない場合の原因と対処
+- **主な原因**: `.env` の配置場所が想定と異なっていたり、`.dockerignore` によって `COPY . .` の際に `.env` がコンテナへコピーされず見つからないケースがあります。
+- **対処法**: `docker compose`（`compose.yaml`）の `env_file` で環境変数を渡す形にするのがおすすめです。
 
 ### Go の `error` インターフェースについて
-- `Error() string` メソッドを実装していれば、その型は Go の `error` インターフェースを満たします。
+- `Error() string` を実装している型は、すべて Go の `error` インターフェースを満たします。
 
-### var _ domain.EntryRepository = (*EntryRepository)(nil)
-- domain.EntryRepository 型の変数を定義します，nilを*EntryRepository型に変化して与えます。
+### `var _ domain.EntryRepository = (*EntryRepository)(nil)` の意味
+- コンパイル時に `*EntryRepository` が `domain.EntryRepository` を実装しているかチェックするためのイディオムです。
+- 実際にメモリを確保せず、`nil` を `*EntryRepository` 型として扱っています。
 
-### defer t.Cleanup実行順番
-- deferは関数終了後に実行されます、t.Cleanupはテスト完了後に実行されるため、deferで接続閉じるあとt.Cleanupで正常にSQL実行できません。そのため、t.Cleanupを利用して中で接続を切断すべきでございます。
+### `defer` と `t.Cleanup` の実行順
+- `defer` はその関数を抜けたタイミングで実行され、`t.Cleanup` はテスト全体の終了後に実行されます。
+- 先に `defer` で DB 接続を閉じてしまうと、その後に走る `t.Cleanup` 内で SQL が実行できなくなるため、接続のクローズは `t.Cleanup` 側にまとめるのが安全です。
+
+### SQL の `uuid` 型を Go で扱う際のポイント
+- 値が `NULL` でなければ、そのまま `string` に `Scan` できます。
+- ただし値が `NULL` のときに普通の `string` へ `Scan` するとエラーになるため、用途に合わせて次のどちらかで対応します。
+  - SQL 側で `COALESCE(parent_id::text, '')` として空文字に変換し、`string` で受ける
+  - Go 側で `*string` を使い、`NULL` を `nil` として受け取る
