@@ -50,3 +50,20 @@ func TestNormalBalance(t *testing.T) {
 		}
 	}
 }
+
+func TestNewSubAccount(t *testing.T) {
+	bank, err := NewAccount("p", "1020", "普通預金", Asset)
+	if err != nil {
+		t.Fatal(err)
+	}
+	child, err := NewSubAccount("c", "1020-01", "楽天銀行", bank)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if child.Type() != Asset || child.ParentID() != "p" {
+		t.Fatalf("unexpected: %s %s", child.Type(), child.ParentID())
+	}
+	if _, err := NewSubAccount("g", "1020-01-01", "支店", child); err == nil {
+		t.Fatal("second level should b rejected")
+	}
+}

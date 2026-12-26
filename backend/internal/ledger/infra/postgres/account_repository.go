@@ -32,7 +32,7 @@ func (r *AccountRepository) FindByIDs(ctx context.Context, ids []string) ([]*dom
 	}
 
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, code, name, account_type, COALESEC(parent_id::text, '')
+		SELECT id, code, name, account_type, COALESCE(parent_id::text, '')
 		FROM accounts
 		WHERE id IN (`+strings.Join(placeholders, ", ")+`)
 	`, args...)
