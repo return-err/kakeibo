@@ -1,0 +1,2 @@
+ALTER TABLE accounts
+    ADD COLUMN parent_id UUID REFERENCES accounts(id) ON DELETE RESTRICT;

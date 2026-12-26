@@ -6,10 +6,12 @@ import (
 )
 
 type AccountView struct {
-	ID   string
-	Code string
-	Name string
-	Type string
+	ID         string
+	ParentID   string
+	Code       string
+	Name       string
+	Type       string
+	Selectable bool
 }
 
 func (s *EntryService) ListMonth(ctx context.Context, year int, month time.Month) ([]EntryView, error) {

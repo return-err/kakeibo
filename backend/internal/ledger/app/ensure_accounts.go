@@ -31,11 +31,19 @@ func (s *EntryService) ensureAccountsExist(ctx context.Context, entry *domain.Jo
 	for _, a := range found {
 		exists[a.ID()] = true
 	}
-
 	for _, id := range ids {
 		if !exists[id] {
 			return fmt.Errorf("%w: account %s does not exist", domain.ErrInvalid, id)
 		}
 	}
+
+	parents, err := s.accounts.FindParentIDs(ctx, ids)
+	if err != nil {
+		return err
+	}
+	if len(parents) > 0 {
+		return fmt.Errorf("%w: account %s has sub-accounts, choose one of them", domain.ErrInvalid, parents[0])
+	}
+
 	return nil
 }

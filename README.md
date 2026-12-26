@@ -1,20 +1,43 @@
-## 起動方法
+## 起動手順
+
+### 前提条件
+
+- Docker
+- Docker Compose
+
+### 環境変数の設定
+
+`.env.example` をコピーして `.env` を作成してください。
+
+```bash
+cp .env.example .env
+```
+
+必要な環境変数を設定してください。
+
+### アプリケーションの起動
+
+```bash
+docker compose up --build
+```
 
 
-## TODO
+### アプリケーションの停止
 
+```bash
+docker compose down
+```
 
-## NOTE
+---
 
-### `godotenv.Load()` が動作しない場合の原因と対処
-- **原因の可能性**: `Dockerfile` と `.env` ファイルの配置パスが異なる場合や、`.dockerignore` 等により `COPY . .` で `.env` がコンテナ内にコピーされていない場合、`godotenv.Load()` が失敗することがあります。
-- **対処法**: `docker compose`（`compose.yaml`）側で `env_file` を指定して環境変数を注入してください。
+## 今後の開発予定
 
-### Go の `error` インターフェースについて
-- `Error() string` メソッドを実装していれば、その型は Go の `error` インターフェースを満たします。
+### CSV一括インポート
 
-### var _ domain.EntryRepository = (*EntryRepository)(nil)
-- domain.EntryRepository 型の変数を定義します，nilを*EntryRepository型に変化して与えます。
-
-### defer t.Cleanup実行順番
-- deferは関数終了後に実行されます、t.Cleanupはテスト完了後に実行されるため、deferで接続閉じるあとt.Cleanupで正常にSQL実行できません。そのため、t.Cleanupを利用して中で接続を切断すべきでございます。
+- [ ] CSVファイルの読み込み
+- [ ] CSVの形式・カラムの検証
+- [ ] goroutineを用いたWorker Poolによる並列処理
+- [ ] Contextによる処理のキャンセル
+- [ ] インポート結果とエラーの管理
+- [ ] 重複データの検出
+- [ ] インポート前のプレビューと確認

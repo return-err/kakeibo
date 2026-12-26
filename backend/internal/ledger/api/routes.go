@@ -11,6 +11,7 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("POST /api/transfer", h.Transfer)
 	mux.HandleFunc("GET /api/journal-entries", h.ListEntries)
 	mux.HandleFunc("GET /api/accounts", h.ListAccounts)
+	mux.HandleFunc("POST /api/accounts", h.AddAccount)
 
 	return mux
 }
