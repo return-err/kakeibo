@@ -42,8 +42,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Test Docker Build
-        env:
-          DB_USER: ci
-          DB_PASSWORD: ci
-          DB_NAME: ci
-        run: docker compose build
+        run: |
+          printf 'DB_USER=ci\nDB_PASSWORD=ci\nDB_NAME=ci\n' > .env
+          docker compose build
