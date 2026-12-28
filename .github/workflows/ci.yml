@@ -42,4 +42,8 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Test Docker Build
+        env:
+          DB_USER: ci
+          DB_PASSWORD: ci
+          DB_NAME: ci
         run: docker compose build
