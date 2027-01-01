@@ -1,33 +1,81 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>家計簿</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main>
-    <form id="form">
-      <div class="flow">
-        <select id="from" required aria-label="どこから"></select>
-        <span class="arrow">→</span>
-        <select id="to" required aria-label="どこへ"></select>
-      </div>
-      <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="金額（円）" required>
-      <div class="flow">
-        <input id="date" type="date" required aria-label="日付">
-        <input id="memo" type="text" placeholder="メモ（任意）">
-      </div>
-      <button id="submit">記録</button>
-      <p id="message" role="status"></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>kakeibo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header id="month">
+      <button id="prev" aria-label="前の月">‹</button>
+      <button id="label"></button>
+      <button id="next" aria-label="次の月">›</button>
+    </header>
+
+    <main>
+      <p id="error" role="alert" hidden></p>
+      <ul id="list"></ul>
+    </main>
+
+    <!-- 入力欄は1つだけ。将来の吹き出し表示では、この form を記録の行の下へ移動する -->
+    <form id="entry">
+      <input id="date" type="date" required aria-label="日付" />
+      <select id="from" required aria-label="どこから"></select>
+      <span class="arrow">↓</span>
+      <select id="to" required aria-label="どこへ"></select>
+      <input
+        id="amount"
+        inputmode="decimal"
+        placeholder="金額"
+        required
+        autocomplete="off"
+        aria-label="金額"
+      />
+      <input
+        id="memo"
+        placeholder="メモ"
+        autocomplete="off"
+        aria-label="メモ"
+      />
+      <button class="primary">保存</button>
+      <button type="button" id="add-account" class="link">＋ 科目</button>
     </form>
 
-    <!-- 一覧 -->
-    <input id="month" type="month" aria-label="月">
-    <ul id="list"></ul>
-  </main>
-  <script src="app.js"></script>
-</body>
+    <nav id="dock">
+      <button id="fab" aria-label="入力" aria-expanded="false">+</button>
+    </nav>
+
+    <dialog id="month-dialog">
+      <div class="year">
+        <button id="year-prev" aria-label="前の年">‹</button>
+        <strong id="year"></strong>
+        <button id="year-next" aria-label="次の年">›</button>
+      </div>
+      <div id="months"></div>
+      <form method="dialog"><button class="link">閉じる</button></form>
+    </dialog>
+
+    <dialog id="account-dialog">
+      <form id="account-form">
+        <select id="parent" required aria-label="親科目"></select>
+        <input
+          id="name"
+          placeholder="科目名"
+          required
+          autocomplete="off"
+          aria-label="科目名"
+        />
+        <button class="primary">追加</button>
+        <button type="button" id="account-cancel" class="link">閉じる</button>
+        <p id="account-error" role="alert" hidden></p>
+      </form>
+    </dialog>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
